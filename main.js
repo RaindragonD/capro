@@ -42,7 +42,7 @@ const reveal = new IntersectionObserver(
 );
 document.querySelectorAll(".reveal").forEach((el) => reveal.observe(el));
 
-// A pair plays only on screen, both videos restarted together so they stay in step.
+// A card's videos play only on screen, a pair's restarted together so they stay in step.
 const playback = new IntersectionObserver(
   (entries) =>
     entries.forEach((entry) => {
@@ -55,4 +55,4 @@ const playback = new IntersectionObserver(
     }),
   { threshold: 0.4 },
 );
-document.querySelectorAll(".pair").forEach((pair) => playback.observe(pair));
+document.querySelectorAll(".frame").forEach((frame) => playback.observe(frame));

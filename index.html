@@ -25,31 +25,16 @@
   </header>
 
   <main>
-    <section id="abstract" class="narrow">
-      <h2 class="reveal">Abstract</h2>
-      <p class="reveal">
-        Multi-fingered robot hands are physically capable of skilled in-hand manipulation and
-        tool use; the bottleneck is the policy that controls them. We observe that coding agents
-        have the physical sense to understand the objective but not the muscle memory for motor
-        control, and present <strong class="copro">CoPro</strong>, a harness that splits the
-        problem accordingly. Its language, the <em>contact process</em>, is a sequence of
-        hand&ndash;object contact states in which the agent writes the objective as constraints
-        checked in simulation. Its toolbox solves the process into a feedforward trajectory,
-        trains a residual feedback policy to track it, and shows the agent where and why a solve
-        failed.
-      </p>
-    </section>
-
     <section id="authored">
       <h2 class="reveal">Authored tasks</h2>
       <p class="lead reveal">Hard in-hand and tool-use tasks an agent authors without a demonstration.</p>
       <div class="grid two">
         <figure class="card reveal">
-          <div class="placeholder">Video coming soon</div>
+          <div class="frame"><video src="videos/authored/pen_spinning.mp4" muted loop playsinline preload="metadata"></video></div>
           <figcaption>Pen spinning</figcaption>
         </figure>
         <figure class="card reveal">
-          <div class="placeholder">Video coming soon</div>
+          <div class="frame"><video src="videos/authored/hammer_reorient.mp4" muted loop playsinline preload="metadata"></video></div>
           <figcaption>Hammer reorientation</figcaption>
         </figure>
       </div>
