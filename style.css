@@ -1,0 +1,164 @@
+/* The paper's palette: Pantone 292 (p292) and its dark, light and faint tints. */
+:root {
+  --p292: #69b3e7;
+  --p292-dark: #3a627f;
+  --p292-light: #e4f1fb;
+  --p292-faint: #f5fafd;
+  --text: #111;
+  --muted: #555;
+  --rule: #e6e6e6;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--text);
+  font: 400 17px/1.65 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hero */
+.hero {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 120px 24px 72px;
+  text-align: center;
+}
+.eyebrow {
+  margin: 0 0 16px;
+  color: var(--p292-dark);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 14px;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(36px, 6vw, 60px);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.subtitle {
+  margin: 18px 0 0;
+  font-size: clamp(19px, 2.4vw, 24px);
+  color: var(--muted);
+}
+.authors { margin: 32px 0 0; }
+.links {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 32px;
+}
+.button {
+  padding: 9px 22px;
+  border: 1px solid var(--text);
+  border-radius: 999px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 15px;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+}
+.button:hover { background: var(--text); color: #fff; }
+.button[aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
+
+/* Sections */
+main section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 72px 24px;
+  border-top: 1px solid var(--rule);
+}
+main section.narrow { max-width: 760px; }
+h2 {
+  margin: 0 0 8px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+h2::after {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 3px;
+  margin-top: 12px;
+  background: var(--p292);
+}
+.lead { margin: 16px 0 36px; color: var(--muted); }
+.copro { color: var(--p292-dark); }
+
+/* Cards */
+.grid { display: grid; gap: 28px; }
+.grid.two { grid-template-columns: repeat(2, 1fr); }
+.grid.three { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 900px) { .grid.three { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 620px) { .grid.two, .grid.three { grid-template-columns: 1fr; } }
+
+.card { margin: 0; }
+.card figcaption {
+  margin-top: 10px;
+  font-weight: 500;
+  font-size: 15px;
+}
+.frame, .placeholder {
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--p292-faint);
+  box-shadow: 0 0 0 1px var(--rule);
+  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+.card:hover .frame, .card:hover .placeholder {
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 1px var(--p292-light), 0 14px 32px rgba(58, 98, 127, 0.14);
+}
+.placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  color: var(--p292-dark);
+  font-size: 15px;
+}
+
+/* A benchmark card: the demonstration and CoPro's result, side by side. */
+.pair { display: grid; grid-template-columns: 1fr 1fr; background: #fff; }
+.pair figure { margin: 0; position: relative; }
+.pair figure + figure { border-left: 1px solid var(--rule); }
+.pair video { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.pair span {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 12px;
+  font-weight: 500;
+}
+.pair figure:last-child span { color: var(--p292-dark); }
+
+footer {
+  padding: 48px 24px;
+  border-top: 1px solid var(--rule);
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Entrance: elements rise in as they enter the viewport, staggered by --i. */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.reveal.shown { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .frame, .placeholder { transition: none; }
+}

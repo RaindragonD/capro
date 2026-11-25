@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoPro: Coding Agents Author Dexterous Policies as Contact Processes</title>
+  <meta name="description" content="A coding agent has the physical sense to write the objective of a dexterous task, but not the muscle memory to control a hand. CoPro splits the problem accordingly.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow reveal">CoPro</p>
+    <h1 class="reveal">Physical Sense, Not Muscle Memory</h1>
+    <p class="subtitle reveal">Coding Agents Author Dexterous Policies as Contact Processes</p>
+    <p class="authors reveal">Anonymous Authors</p>
+    <nav class="links reveal">
+      <a class="button" aria-disabled="true">Paper</a>
+      <a class="button" aria-disabled="true">arXiv</a>
+      <a class="button" aria-disabled="true">Code</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="abstract" class="narrow">
+      <h2 class="reveal">Abstract</h2>
+      <p class="reveal">
+        Multi-fingered robot hands are physically capable of skilled in-hand manipulation and
+        tool use; the bottleneck is the policy that controls them. We observe that coding agents
+        have the physical sense to understand the objective but not the muscle memory for motor
+        control, and present <strong class="copro">CoPro</strong>, a harness that splits the
+        problem accordingly. Its language, the <em>contact process</em>, is a sequence of
+        hand&ndash;object contact states in which the agent writes the objective as constraints
+        checked in simulation. Its toolbox solves the process into a feedforward trajectory,
+        trains a residual feedback policy to track it, and shows the agent where and why a solve
+        failed.
+      </p>
+    </section>
+
+    <section id="authored">
+      <h2 class="reveal">Authored tasks</h2>
+      <p class="lead reveal">Hard in-hand and tool-use tasks an agent authors without a demonstration.</p>
+      <div class="grid two">
+        <figure class="card reveal">
+          <div class="placeholder">Video coming soon</div>
+          <figcaption>Pen spinning</figcaption>
+        </figure>
+        <figure class="card reveal">
+          <div class="placeholder">Video coming soon</div>
+          <figcaption>Hammer reorientation</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="benchmarks">
+      <h2 class="reveal">Benchmarks</h2>
+      <p class="lead reveal">Demonstrations from HOT3D retargeted to the Sharpa Wave hand by function.</p>
+      <div class="grid three" id="benchmark-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>CoPro &middot; 2026</p>
+  </footer>
+</body>
+</html>
