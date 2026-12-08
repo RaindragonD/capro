@@ -1,9 +1,8 @@
-/* The paper's palette: Pantone 292 (p292) and its dark, light and faint tints. */
+/* The paper's palette: Pantone 292 (p292) and its dark and light tints. */
 :root {
   --p292: #69b3e7;
   --p292-dark: #3a627f;
   --p292-light: #e4f1fb;
-  --p292-faint: #f5fafd;
   --text: #111;
   --muted: #555;
   --rule: #e6e6e6;
@@ -111,13 +110,6 @@ h2::after {
 .frame {
   border-radius: 10px;
   overflow: hidden;
-  background: var(--p292-faint);
-  box-shadow: 0 0 0 1px var(--rule);
-  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
-}
-.card:hover .frame {
-  transform: translateY(-4px);
-  box-shadow: 0 0 0 1px var(--p292-light), 0 14px 32px rgba(58, 98, 127, 0.14);
 }
 .frame > video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 
@@ -127,53 +119,6 @@ h2::after {
 .feature .wide { grid-column: 1 / -1; }
 .feature .frame > video { aspect-ratio: auto; }
 @media (max-width: 620px) { .feature { grid-template-columns: 1fr; } }
-
-/* A player: the video, a speaker button and a progress bar that seeks. */
-.player { position: relative; }
-.player .sound {
-  position: absolute;
-  right: 12px;
-  bottom: 18px;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.88);
-  color: var(--text);
-  cursor: pointer;
-  opacity: 0.75;
-  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), background 0.25s var(--ease);
-}
-.player:hover .sound { opacity: 1; }
-.player .sound:hover { transform: scale(1.08); }
-.player .sound.on { background: var(--p292); color: #fff; opacity: 1; }
-.player .sound svg { width: 18px; height: 18px; }
-.player .progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 14px;
-  display: flex;
-  align-items: flex-end;
-  cursor: pointer;
-}
-.player .track {
-  width: 100%;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.45);
-  transition: height 0.2s var(--ease);
-}
-.player .progress:hover .track { height: 7px; }
-.player .bar {
-  height: 100%;
-  background: var(--p292);
-  transform-origin: left;
-  transform: scaleX(0);
-}
 
 /* Highlights: a square video beside two wide ones, filling the same height. */
 .bento { display: grid; grid-template-columns: 5fr 4fr; gap: 28px; }
@@ -207,5 +152,4 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
-  .frame { transition: none; }
 }
