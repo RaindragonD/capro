@@ -120,17 +120,6 @@ h2::after {
 .feature .frame > video { aspect-ratio: auto; }
 @media (max-width: 620px) { .feature { grid-template-columns: 1fr; } }
 
-/* Highlights: a square video beside two wide ones, filling the same height. */
-.bento { display: grid; grid-template-columns: 5fr 4fr; gap: 28px; }
-.bento .tall { grid-row: span 2; display: flex; flex-direction: column; }
-.bento .tall .frame { flex: 1; position: relative; }
-.bento .tall video { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
-@media (max-width: 620px) {
-  .bento { grid-template-columns: 1fr; }
-  .bento .tall { grid-row: auto; }
-  .bento .tall .frame { aspect-ratio: 1; }
-}
-
 .grid.three .frame > video { aspect-ratio: 4 / 3; }
 
 footer {
