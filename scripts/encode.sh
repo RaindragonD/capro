@@ -5,8 +5,9 @@
 # The recordings are HDR (HLG, BT.2020); they are shown as SDR BT.709 the way HLG is meant
 # to be on an SDR screen, so their white is the page's white and their colours hold.
 # Sped-up stretches keep their sound, its tempo raised at the same pitch.
-# Run from the website root: scripts/encode.sh
+# Run from the website root: scripts/encode.sh [part of an output path, e.g. highlights/]
 set -euo pipefail
+ONLY=${1:-}
 cd "$(dirname "$0")/.."
 
 FONT=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
@@ -24,6 +25,7 @@ audio() { # the recording's stereo AAC track, as a filtergraph input label
 encode() { # input output (without extension) filtergraph (outputs [v], [a]) [input options...]
   local input=$1 output=$2 graph=$3
   shift 3
+  [[ $output == *$ONLY* ]] || return 0
   local common=(-pix_fmt yuv420p -r 30 -colorspace bt709 -color_primaries bt709
     -color_trc bt709 -color_range tv -c:a aac -b:a 128k -movflags +faststart)
   ffmpeg -v error -y "$@" -i "$input" \
@@ -37,7 +39,26 @@ encode() { # input output (without extension) filtergraph (outputs [v], [a]) [in
 # Labels: a clock of the recording's time (top left) and the playback speed (top right).
 LABEL="fontfile=$FONT:fontcolor=white:fontsize=48:box=1:boxcolor=black@0.45:boxborderw=16"
 clock() { echo "drawtext=$LABEL:x=32:y=32:text='%{eif\:trunc(t/60)\:d}\:%{eif\:mod(trunc(t),60)\:d\:2}'"; }
-speed() { echo "drawtext=$LABEL:x=w-tw-32:y=32:text='$1×'"; }
+speed() { (($1 > 1)) && echo "drawtext=$LABEL:x=w-tw-32:y=32:text='$1×'" || echo null; }
+
+retime() { # label segment... -> a filtergraph from [vin], [ain] to [v], [a]
+  # A segment is start:end:speed[:shown]: the recording from start to end (empty: its end)
+  # played at speed, labelled by `label shown` (shown: the speed, unless given).
+  local label=$1 i=0 graph cat="" vs="" as=""
+  shift
+  for ((j = 0; j < $#; j++)); do vs+="[v$j]"; as+="[a$j]"; done
+  graph="[vin]split=$#$vs;[ain]asplit=$#$as"
+  for segment in "$@"; do
+    IFS=: read -r start end k shown <<<"$segment"
+    local range="start=$start${end:+:end=$end}" tempo=anull
+    for ((r = k; r > 1; r /= 2)); do tempo+=",atempo=2"; done
+    graph+=";[v$i]trim=$range,setpts=(PTS-STARTPTS)/$k,fps=30,$($label "${shown:-$k}")[vs$i]"
+    graph+=";[a$i]atrim=$range,asetpts=PTS-STARTPTS,$tempo[as$i]"
+    cat+="[vs$i][as$i]"
+    i=$((i + 1))
+  done
+  echo "$graph;${cat}concat=n=$#:v=1:a=1[v][a]"
+}
 
 # The marker-spinning camera is portrait; a square around the hand.
 PEN_CROP="crop=1080:1080:0:780"
@@ -46,28 +67,36 @@ PEN_CROP="crop=1080:1080:0:780"
 INSET="crop=320:180:735:690,scale=640:360:flags=lanczos,pad=648:368:4:4:white"
 
 # 1. Highlights, at full resolution.
+# Hammering: the edited recording of the trials, already sped up 8x where its corner label says
+# so (HAMMER_FAST, measured from the label). Real time for 25 s, then 8x throughout: its 1x
+# stretches sped up, its 8x stretches as they are. Its label is painted over with the true
+# speed in its own style; the trial count turns where a hand takes the hammer away.
 HAMMER=$RAW/hammer_10_trials_edited.mp4
-encode $HAMMER $OUT/highlights/hammer "[0:v]$SDR[v];$(audio $HAMMER)anull[a]"
+HAMMER_FAST=(27.4 28.4 56.0 57.0 81.7 83.0 111.1 112.4 143.8 144.9 171.8 173.1 199.5 201.0)
+HAMMER_TRIALS=(17 44 72 100 130 160 188)
+hammer_speed() {
+  echo "drawbox=x=32:y=32:w=112:h=82:color=0x5f5e5c:t=fill,drawtext=fontfile=$FONT:fontcolor=0xc2c0c1:fontsize=60:x=88-tw/2:y=73-th/2:text='$1×'"
+}
+segments=(0:25:1) previous=25
+for ((i = 0; i < ${#HAMMER_FAST[@]}; i += 2)); do
+  segments+=("$previous:${HAMMER_FAST[i]}:8" "${HAMMER_FAST[i]}:${HAMMER_FAST[i + 1]}:1:8")
+  previous=${HAMMER_FAST[i + 1]}
+done
+segments+=("$previous::8")
+trial="1$(printf '+gte(t,%s)' "${HAMMER_TRIALS[@]}")"
+encode $HAMMER $OUT/highlights/hammer \
+  "[0:v]$SDR,drawtext=$LABEL:x=w-tw-32:y=32:text='Trial %{eif\:$trial\:d}'[vin];
+   $(audio $HAMMER)anull[ain];$(retime hammer_speed "${segments[@]}")"
 
 PEN=$RAW/pen_closeloop_1min.MOV
 encode $PEN $OUT/highlights/marker \
-  "[0:v]$SDR,$PEN_CROP,$(clock),split=3[v0][v1][v2];
-   $(audio $PEN)asplit=3[a0][a1][a2];
-   [v0]trim=0:8,setpts=PTS-STARTPTS[va];   [a0]atrim=0:8,asetpts=PTS-STARTPTS[aa];
-   [v1]trim=8:52,setpts=(PTS-STARTPTS)/4,fps=30,$(speed 4)[vb];
-   [a1]atrim=8:52,asetpts=PTS-STARTPTS,atempo=2,atempo=2[ab];
-   [v2]trim=52:60,setpts=PTS-STARTPTS[vc]; [a2]atrim=52:60,asetpts=PTS-STARTPTS[ac];
-   [va][aa][vb][ab][vc][ac]concat=n=3:v=1:a=1[v][a]"
+  "[0:v]$SDR,$PEN_CROP,$(clock)[vin];$(audio $PEN)anull[ain];
+   $(retime speed 0:8:1 8:52:4 52:60:1)"
 
 SCREW=$RAW/screw.MOV
 encode $SCREW $OUT/highlights/screw \
-  "[0:v]$SDR,split[full][zoom];[zoom]$INSET[inset];[full][inset]overlay=40:40,split=3[v0][v1][v2];
-   $(audio $SCREW)asplit=3[a0][a1][a2];
-   [v0]trim=7:20,setpts=PTS-STARTPTS[va];    [a0]atrim=7:20,asetpts=PTS-STARTPTS[aa];
-   [v1]trim=20:100,setpts=(PTS-STARTPTS)/8,fps=30,$(speed 8)[vb];
-   [a1]atrim=20:100,asetpts=PTS-STARTPTS,atempo=2,atempo=2,atempo=2[ab];
-   [v2]trim=100:108,setpts=PTS-STARTPTS[vc]; [a2]atrim=100:108,asetpts=PTS-STARTPTS[ac];
-   [va][aa][vb][ab][vc][ac]concat=n=3:v=1:a=1[v][a]"
+  "[0:v]$SDR,split[full][zoom];[zoom]$INSET[inset];[full][inset]overlay=40:40[vin];
+   $(audio $SCREW)anull[ain];$(retime speed 8:38:1 38::16)"
 
 # 2. Functional grasping: 4:3, cropped to the hand and the object.
 grasp() { # name input crop

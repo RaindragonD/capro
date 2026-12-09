@@ -6,11 +6,11 @@ The project page, a plain static site served by GitHub Pages from the root of `m
 index.html                         the page: highlights, functional grasping
 style.css                          layout, the paper's p292 palette, animation
 main.js                            AV1 or H.264 sources, scroll reveal, in-view playback
-scripts/encode.sh                  cuts and encodes videos/ from raw_videos/
+scripts/encode.sh [part]           cuts and encodes videos/ (or those whose path has part)
 raw_videos/                        the recordings as taken (HDR, git-ignored)
-videos/highlights/<task>{.av1,}.mp4  the ten hammering trials; a minute of marker spinning,
+videos/highlights/<task>{.av1,}.mp4  the hammering trials, 8x after 25 s, counted; a minute of marker spinning,
                                    its middle at 4x with the recording's clock; screwing,
-                                   its turning at 8x, with a 2x inset on the screw
+                                   16x after 30 s, with a 2x inset on the screw
 videos/grasping/<object>{.av1,}.mp4  functional grasps, 4:3
 ```
 
