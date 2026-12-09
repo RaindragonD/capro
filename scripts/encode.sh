@@ -96,7 +96,7 @@ encode $PEN $OUT/highlights/marker \
 SCREW=$RAW/screw.MOV
 encode $SCREW $OUT/highlights/screw \
   "[0:v]$SDR,split[full][zoom];[zoom]$INSET[inset];[full][inset]overlay=40:40[vin];
-   $(audio $SCREW)anull[ain];$(retime speed 8:38:1 38::16)"
+   $(audio $SCREW)anull[ain];$(retime speed 8:30:1 30::16)"
 
 # 2. Functional grasping: 4:3, cropped to the hand and the object.
 grasp() { # name input crop
