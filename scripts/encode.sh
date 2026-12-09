@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Cuts and encodes the web videos in videos/ from the raw recordings in raw_videos/
 # (git-ignored, left untouched): H.264 at 30 fps, AAC stereo, moov atom first.
+# The recordings are HDR (HLG, BT.2020); they are tone-mapped to SDR BT.709 so their white
+# is the page's white.
 # Sped-up stretches keep their sound, its tempo raised at the same pitch.
 # Run from the website root: scripts/encode.sh
 set -euo pipefail
@@ -21,9 +23,12 @@ encode() { # input output crf filtergraph (with outputs [v] and [a]) [input opti
   shift 4
   ffmpeg -v error -y "$@" -i "$input" -filter_complex "$graph" -map "[v]" -map "[a]" \
     -c:v libx264 -preset slow -crf "$crf" -pix_fmt yuv420p -r 30 \
+    -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
     -c:a aac -b:a 128k -movflags +faststart "$output"
   echo "$output $(du -h "$output" | cut -f1)"
 }
+
+SDR="zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
 
 # Labels: a clock of the recording's time (top left) and the playback speed (top right).
 LABEL="fontfile=$FONT:fontcolor=white:fontsize=48:box=1:boxcolor=black@0.45:boxborderw=16"
@@ -39,11 +44,11 @@ ZOOM="zoompan=z='1+($EASE)':x='900-iw/zoom/2':y='620-ih/zoom/2':d=1:s=1920x1080:
 
 # 1. Highlights, at full resolution.
 HAMMER=$RAW/hammer_10_trials_edited.mp4
-encode $HAMMER $OUT/highlights/hammer.mp4 20 "[0:v]null[v];$(audio $HAMMER)anull[a]" -ss 27.25 -t 16.25
+encode $HAMMER $OUT/highlights/hammer.mp4 20 "[0:v]$SDR[v];$(audio $HAMMER)anull[a]" -ss 27.25 -t 16.25
 
 PEN=$RAW/pen_closeloop_1min.MOV
 encode $PEN $OUT/highlights/marker.mp4 20 \
-  "[0:v]$PEN_CROP,$(clock),split=3[v0][v1][v2];
+  "[0:v]$SDR,$PEN_CROP,$(clock),split=3[v0][v1][v2];
    $(audio $PEN)asplit=3[a0][a1][a2];
    [v0]trim=0:8,setpts=PTS-STARTPTS[va];   [a0]atrim=0:8,asetpts=PTS-STARTPTS[aa];
    [v1]trim=8:52,setpts=(PTS-STARTPTS)/4,fps=30,$(speed 4)[vb];
@@ -53,7 +58,7 @@ encode $PEN $OUT/highlights/marker.mp4 20 \
 
 SCREW=$RAW/screw.MOV
 encode $SCREW $OUT/highlights/screw.mp4 20 \
-  "[0:v]hqdn3d=2:2:6:6,split=3[v0][v1][v2];
+  "[0:v]$SDR,hqdn3d=2:2:6:6,split=3[v0][v1][v2];
    $(audio $SCREW)asplit=3[a0][a1][a2];
    [v0]trim=7:20,setpts=PTS-STARTPTS[va];    [a0]atrim=7:20,asetpts=PTS-STARTPTS[aa];
    [v1]trim=20:100,setpts=(PTS-STARTPTS)/8,fps=30,$ZOOM,$(speed 8)[vb];
@@ -64,7 +69,7 @@ encode $SCREW $OUT/highlights/screw.mp4 20 \
 # 2. Functional grasping: 4:3, cropped to the hand and the object.
 grasp() { # name input crop
   encode $RAW/grasp/$2 $OUT/grasping/$1.mp4 22 \
-    "[0:v]$3,scale=960:720,setsar=1[v];$(audio $RAW/grasp/$2)anull[a]"
+    "[0:v]$SDR,$3,scale=960:720,setsar=1[v];$(audio $RAW/grasp/$2)anull[a]"
 }
 grasp bowl bowl.mov "crop=1149:862:38:0"
 grasp mug cup.MOV "crop=1440:1080:400:0"
@@ -73,6 +78,6 @@ grasp plate plate.MOV "crop=1440:1080:400:0"
 grasp marker marker.MOV "crop=1440:1080:240:0"
 
 # 3. Full runs at real time.
-encode $HAMMER $OUT/full/hammer.mp4 22 "[0:v]scale=1280:720[v];$(audio $HAMMER)anull[a]"
-encode $PEN $OUT/full/marker.mp4 22 "[0:v]$PEN_CROP,scale=720:720,$(clock)[v];$(audio $PEN)anull[a]"
-encode $SCREW $OUT/full/screw.mp4 22 "[0:v]hqdn3d=2:2:6:6,scale=1280:720[v];$(audio $SCREW)anull[a]"
+encode $HAMMER $OUT/full/hammer.mp4 22 "[0:v]$SDR,scale=1280:720[v];$(audio $HAMMER)anull[a]"
+encode $PEN $OUT/full/marker.mp4 22 "[0:v]$SDR,$PEN_CROP,scale=720:720,$(clock)[v];$(audio $PEN)anull[a]"
+encode $SCREW $OUT/full/screw.mp4 22 "[0:v]$SDR,hqdn3d=2:2:6:6,scale=1280:720[v];$(audio $SCREW)anull[a]"
